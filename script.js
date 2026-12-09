@@ -7,7 +7,7 @@ const listeCours = [
         details: "Description morphologique des os longs (humérus, fémur), des os plats (scapula, os coxal) et de la colonne vertébrale.",
         astuce: "Maîtrisez les repères anatomiques palpables et les gouttières nerveuses.",
         fichierPdf: "pdf/anatomieB1.pdf"
-    },
+    }, 
     {
         titre: "Biochimie",
         promo: "B2",
