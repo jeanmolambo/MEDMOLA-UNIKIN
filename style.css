@@ -966,7 +966,7 @@ center span,
 
 /* Couleurs plus lumineuses pour le texte animé en Mode Nuit */
 body.mode-sombre .texte-nav-anime {
-    background: circulair-gradient(120deg, #2dd4bf, #1d4e8a, #f472b6, #facc15, #2dd4bf);
+    background: radial-gradient(120deg, #2dd4bf, #1d4e8a, #f472b6, #facc15, #2dd4bf);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -1318,3 +1318,7 @@ body.mode-sombre .btn-couche-3d {
 body.mode-sombre .btn-couche-3d.actif {
     background-color: #0d9488;
 }
+body { background-color: #f1f5f9; color: #0f172a; }
+.carte-cours, .zone-quiz, .modale-contenu.modale-large { background: #ffffff; color: #0f172a; }
+body.mode-sombre .carte-outil { color: #f1f5f9; }
+body.mode-sombre .carte-outil textarea { background-color: #0f172a; color: #f1f5f9; }
