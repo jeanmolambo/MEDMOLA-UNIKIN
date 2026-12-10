@@ -2370,134 +2370,106 @@ if (btnPartagerWhatsApp) {
 }
 
 // =========================================================
-// 12. ATLAS ANATOMIQUE INTERACTIF (100% HORS LIGNE)
+// 12. ATLAS ANATOMIQUE HD & MODÈLES 3D .GLB
 // =========================================================
-const baseAnatomie = {
-    crane: {
-        categorie: "Ostéologie (Crâne)",
-        nom: "Crâne (Neurocrâne & Viscérocrâne)",
-        description: "Boîte osseuse protégeant l'encéphale, formée par les os frontal, pariétaux, temporaux, occipital, sphénoïde et ethmoïde.",
-        astuce: "Le ptérion est une zone fragile en regard de l'artère méningée moyenne (risque d'hématome extradural)."
+const planchesImages = [
+    {
+        bouton: "🫀 Cœur & Vaisseaux",
+        categorie: "Cardiologie",
+        titre: "Cœur et Gros Vaisseaux",
+        image: "images/coeur3d.png",
+        description: "Touchez un repère sur le cœur.",
+        reperes: [
+            { x: 48, y: 20, label: "1", nom: "Crosse de l'Aorte", desc: "Donne le tronc brachiocéphalique, la carotide commune gauche et la subclavière gauche.", astuce: "Contournée par le nerf laryngé récurrent gauche." },
+            { x: 38, y: 26, label: "2", nom: "Veine Cave Supérieure", desc: "Draine le sang veineux supérieur vers l'atrium droit.", astuce: "Reçoit la grande veine azygos en T4." },
+            { x: 56, y: 42, label: "3", nom: "Tronc Pulmonaire", desc: "Se bifurque en artères pulmonaires droite et gauche.", astuce: "Transporte du sang désoxygéné." },
+            { x: 58, y: 74, label: "4", nom: "Ventricule Gauche", desc: "Paroi myocardique épaisse propulsant le sang dans l'aorte.", astuce: "Apex au 5e espace intercostal gauche." }
+        ]
     },
-    cerveau: {
-        categorie: "Neuroanatomie",
-        nom: "Encéphale (Hémisphères Cérébraux)",
-        description: "Centre de commande du système nerveux central divisé en lobes frontal, pariétal, temporal et occipital.",
-        astuce: "L'aire motrice primaire se situe dans le gyrus précentral (lobe frontal), vascularisée par l'artère cérébrale moyenne."
+    {
+        bouton: "💀 Crâne & Cou",
+        categorie: "Ostéologie",
+        titre: "Crâne et Rachis Cervical",
+        image: "images/crane3d.png",
+        description: "Touchez un repère sur le squelette.",
+        reperes: [
+            { x: 44, y: 25, label: "1", nom: "Voûte Crânienne", desc: "Protège l'encéphale ; l'os temporal abrite l'oreille.", astuce: "Ptérion en regard de l'artère méningée moyenne." },
+            { x: 35, y: 52, label: "2", nom: "Mandibule", desc: "Seul os mobile de la face (articulation ATM).", astuce: "Muscles masticateurs innervés par le V3." },
+            { x: 48, y: 72, label: "3", nom: "Rachis Cervical (C1-C7)", desc: "7 vertèbres avec foramens transversaires.", astuce: "C1 = Atlas, C2 = Axis." }
+        ]
     },
-    rachis: {
-        categorie: "Ostéologie (Rachis)",
-        nom: "Colonne Vertébrale (Rachis)",
-        description: "Empilement de 33 à 34 vertèbres (7 cervicales, 12 thoraciques, 5 lombaires, sacrum et coccyx) protégeant la moelle épinière.",
-        astuce: "La ponction lombaire se réalise entre L3-L4 ou L4-L5 (ligne bi-iliaque) sous le cône terminal."
-    },
-        thorax_os: {
-        categorie: "Ostéologie (Thorax)",
-        nom: "Cage Thoracique (Côtes & Sternum)",
-        description: "Ensemble ostéo-cartilagineux formé par les 12 paires de côtes, le sternum en avant et les vertèbres thoraciques en arrière.",
-        astuce: "La ponction pleurale se pratique toujours au bord supérieur de la côte inférieure pour éviter le paquet vasculo-nerveux intercostal."
-    },
-    humerus: {
-        categorie: "Ostéologie (Membre Supérieur)",
-        nom: "Humérus Droit",
-        description: "Os long du bras articulé en haut avec la scapula (épaule) et en bas avec le radius et l'ulna (coude).",
-        astuce: "La fracture de la diaphyse humérale menace le nerf radial dans son sillon postérieur."
-    },
-    femur_d: {
-        categorie: "Ostéologie (Membre Inférieur)",
-        nom: "Fémur Droit",
-        description: "Os le plus long et le plus solide du squelette humain, formant le squelette de la cuisse.",
-        astuce: "La fracture du col fémoral chez le sujet âgé expose au risque de nécrose de la tête fémorale."
-    },
-    femur_g: {
-        categorie: "Ostéologie (Membre Inférieur)",
-        nom: "Fémur Gauche",
-        description: "Os long de la cuisse gauche articulé avec l'acétabulum (hanche) en haut et le tibia/patella en bas.",
-        astuce: "L'angle d'inclinaison cervico-diaphysaire normal est d'environ 125° à 130°."
-    },
-    coeur: {
-        categorie: "Splanchnologie Thoracique",
-        nom: "Cœur (Médiastin Moyen)",
-        description: "Pompe musculaire creuse à 4 cavités entourée du péricarde, assurant la circulation pulmonaire et systémique.",
-        astuce: "L'apex cardiaque (choc de pointe) se projette au 5e espace intercostal gauche sur la ligne médio-claviculaire."
-    },
-    poumon_d: {
-        categorie: "Splanchnologie Thoracique",
-        nom: "Poumon Droit (3 Lobes)",
-        description: "Organe pair de l'hématose divisé en 3 lobes (supérieur, moyen, inférieur) par les scissures oblique et horizontale.",
-        astuce: "La bronche souche droite est plus verticale et plus large : les corps étrangers inhalés y tombent plus souvent."
-    },
-    poumon_g: {
-        categorie: "Splanchnologie Thoracique",
-        nom: "Poumon Gauche (2 Lobes)",
-        description: "Divisé en 2 lobes (supérieur avec la lingula, et inférieur) par une unique scissure oblique.",
-        astuce: "Présente l'incisure cardiaque sur son bord antérieur."
-    },
-    foie: {
-        categorie: "Splanchnologie Abdominale",
-        nom: "Foie (Hypochondre Droit)",
-        description: "Plus volumineuse glande de l'organisme assurant la synthèse protéique, la détoxification et la sécrétion biliaire.",
-        astuce: "Vascularisé par le pédicule hépatique (veine porte, artère hépatique propre et voie biliaire principale)."
-    },
-    pectoral: {
-        categorie: "Myologie (Thorax)",
-        nom: "Muscle Grand Pectoral Droit",
-        description: "Muscle puissant de la paroi thoracique antérieure, adducteur et rotateur médial du bras.",
-        astuce: "Innervé par les nerfs pectoraux latéral et médial issus du plexus brachial."
-    },
-    biceps: {
-        categorie: "Myologie (Membre Supérieur)",
-        nom: "Muscle Biceps Brachial Gauche",
-        description: "Muscle de la loge antérieure du bras à deux chefs, principal supinateur de l'avant-bras et fléchisseur du coude.",
-        astuce: "Innervé par le nerf musculocutané (racines C5–C6)."
-    },
-    quadriceps: {
-        categorie: "Myologie (Membre Inférieur)",
-        nom: "Muscle Quadriceps Fémoral",
-        description: "Muscle le plus volumineux du corps humain (4 chefs), extenseur puissant du genou.",
-        astuce: "Innervé par le nerf fémoral (L2–L4) ; son tendon englobe la patella."
+    {
+        bouton: "🫁 Thorax & Viscères",
+        categorie: "Topographie",
+        titre: "Cage Thoracique et Organes",
+        image: "images/thorax3d.png",
+        description: "Touchez un repère sur le thorax.",
+        reperes: [
+            { x: 58, y: 26, label: "1", nom: "Sternum & Côtes", desc: "Protègent les viscères thoraciques.", astuce: "Angle de Louis en T4-T5." },
+            { x: 38, y: 36, label: "2", nom: "Poumon Droit", desc: "Divisé en 3 lobes par deux scissures.", astuce: "Ponction au bord supérieur de la côte inférieure." },
+            { x: 40, y: 60, label: "3", nom: "Foie", desc: "Logé dans l'hypochondre droit sous le diaphragme.", astuce: "Fond vésiculaire au 9e cartilage costal droit." }
+        ]
     }
-};
+];
 
-function initialiserAtlasAnatomique() {
-    const zones = document.querySelectorAll(".zone-anat");
-    const boutonsCouches = document.querySelectorAll(".btn-couche-3d");
-    const couches = document.querySelectorAll(".couche-anatomie");
+const modelesGlb = [
+    { bouton: "🧠 Cerveau", fichier: "models/cerveau.glb", categorie: "Neuroanatomie", titre: "Encéphale (3D)", description: "Observez les hémisphères, le cervelet et le tronc cérébral.", astuce: "Fissure longitudinale séparant les deux hémisphères." },
+    { bouton: "🩸 Cerveau & Vaisseaux", fichier: "models/cerveau et vaisseaux.glb", categorie: "Vascularisation", titre: "Artères Cérébrales (3D)", description: "Explorez le polygone de Willis et les artères cérébrales.", astuce: "L'artère sylvienne irrigue la face latérale." },
+    { bouton: "🧬 Lobes du Cerveau", fichier: "models/les lobes du cerveau.glb", categorie: "Neuroanatomie", titre: "Lobes Cérébraux (3D)", description: "Lobes frontal, pariétal, temporal, occipital et insulaire.", astuce: "Sillon de Rolando entre frontal et pariétal." },
+    { bouton: "🧍 Corps Humain", fichier: "models/corps.glb", categorie: "Anatomie Générale", titre: "Corps Complet (3D)", description: "Organisation topographique générale du corps humain.", astuce: "Position anatomique : paumes tournées vers l'avant." }
+];
 
-    zones.forEach(function(zone) {
-        zone.addEventListener("click", function() {
-            zones.forEach(function(z) { z.style.filter = "none"; });
-            zone.style.filter = "drop-shadow(0 0 8px #facc15)";
-
-            const id = zone.getAttribute("data-id");
-            const infos = baseAnatomie[id];
-            if (!infos) return;
-
-            document.getElementById("badgeCategorie3D").textContent = infos.categorie;
-            document.getElementById("titreStructure3D").textContent = infos.nom;
-            document.getElementById("descStructure3D").textContent = infos.description;
-
-            const boiteAstuce = document.getElementById("astuceStructure3D");
-            const texteAstuce = document.getElementById("texteAstuce3D");
-            if (boiteAstuce && texteAstuce) {
-                boiteAstuce.style.display = "block";
-                texteAstuce.textContent = infos.astuce;
-            }
-        });
-    });
-
-    boutonsCouches.forEach(function(btn) {
-        btn.addEventListener("click", function() {
-            boutonsCouches.forEach(function(b) { b.classList.remove("actif"); });
-            btn.classList.add("actif");
-            const choix = btn.getAttribute("data-couche");
-
-            couches.forEach(function(c) {
-                const type = c.getAttribute("data-type");
-                c.style.display = (choix === "tout" || choix === type) ? "inline" : "none";
+(function initAtlas() {
+    const fImg = document.getElementById("filtresPlanchesImg"), img = document.getElementById("imagePlancheHd"), calque = document.getElementById("calqueReperesImg"), bZoom = document.getElementById("btnZoomImg");
+    let z = false;
+    if (fImg && img && calque) {
+        const loadImg = p => {
+            z = false; img.style.transform = "scale(1)"; img.src = p.image;
+            document.getElementById("badgeCategorieImg").textContent = p.categorie;
+            document.getElementById("titreStructureImg").textContent = p.titre;
+            document.getElementById("descStructureImg").textContent = p.description;
+            document.getElementById("astuceStructureImg").style.display = "none";
+            calque.innerHTML = "";
+            p.reperes.forEach(r => {
+                const b = document.createElement("button");
+                b.type = "button"; b.textContent = r.label;
+                b.style.cssText = `position:absolute;left:${r.x}%;top:${r.y}%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;padding:0;background:#0d9488;color:#fff;border:2px solid #fff;font-weight:bold;`;
+                b.onclick = () => {
+                    calque.querySelectorAll("button").forEach(x => x.style.background = "#0d9488");
+                    b.style.background = "#ef4444";
+                    document.getElementById("titreStructureImg").textContent = `${r.label}. ${r.nom}`;
+                    document.getElementById("descStructureImg").textContent = r.desc;
+                    document.getElementById("texteAstuceImg").textContent = r.astuce;
+                    document.getElementById("astuceStructureImg").style.display = "block";
+                };
+                calque.appendChild(b);
             });
+        };
+        planchesImages.forEach((p, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = i === 0 ? "btn-couche-3d actif" : "btn-couche-3d"; btn.textContent = p.bouton;
+            btn.onclick = () => { fImg.querySelectorAll("button").forEach(x => x.classList.remove("actif")); btn.classList.add("actif"); loadImg(p); };
+            fImg.appendChild(btn);
         });
-    });
-}
+        if (bZoom) bZoom.onclick = () => { z = !z; img.style.transform = z ? "scale(1.45)" : "scale(1)"; };
+        loadImg(planchesImages[0]);
+    }
 
-initialiserAtlasAnatomique();
+    const fGlb = document.getElementById("filtresModelesGlb"), viewer = document.getElementById("visionneuseGlb");
+    if (fGlb && viewer) {
+        const loadGlb = m => {
+            viewer.src = m.fichier;
+            document.getElementById("badgeCategorieGlb").textContent = m.categorie;
+            document.getElementById("titreStructureGlb").textContent = m.titre;
+            document.getElementById("descStructureGlb").textContent = m.description;
+            document.getElementById("texteAstuceGlb").textContent = m.astuce;
+        };
+        modelesGlb.forEach((m, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = i === 0 ? "btn-couche-3d actif" : "btn-couche-3d"; btn.textContent = m.bouton;
+            btn.onclick = () => { fGlb.querySelectorAll("button").forEach(x => x.classList.remove("actif")); btn.classList.add("actif"); loadGlb(m); };
+            fGlb.appendChild(btn);
+        });
+        loadGlb(modelesGlb[0]);
+    }
+})();

@@ -76,106 +76,41 @@
         </section>
 
         <main class="conteneur">
-                               <!-- Section Atlas Anatomique Interactif -->
-            <section id="section-anatomie3d" class="bloc-section">
-                <div class="entete-section">
-                    <h2>🦴 Atlas Anatomique Interactif (Corps Humain)</h2>
-                    <p>Touchez un os, un muscle ou un organe pour afficher son nom et son explication médicale.</p>
-                </div>
-
-                <!-- Filtres de couches anatomiques -->
-                <div class="filtres-3d">
-                    <button type="button" class="btn-couche-3d actif" data-couche="tout">🧍 Corps Complet</button>
-                    <button type="button" class="btn-couche-3d" data-couche="os">🦴 Ostéologie (Os)</button>
-                    <button type="button" class="btn-couche-3d" data-couche="muscle">💪 Myologie (Muscles)</button>
-                    <button type="button" class="btn-couche-3d" data-couche="organe">🫀 Splanchnologie (Organes)</button>
-                </div>
-
-                <div class="grille-atlas-3d">
-                                  <!-- Modèle Anatomique Humain Réaliste (100% hors ligne) -->
-                    <div class="boite-canvas-3d" style="display: flex; justify-content: center; align-items: center;">
-                        <svg id="svgCorpsHumain" viewBox="0 0 360 660" style="height: 95%; max-width: 100%; cursor: pointer;">
-                            <defs>
-                                <!-- Dégradé peau / silhouette humaine réaliste -->
-                                <linearGradient id="gradCorps" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#334155"/>
-                                    <stop offset="50%" stop-color="#475569"/>
-                                    <stop offset="100%" stop-color="#334155"/>
-                                </linearGradient>
-                                <!-- Dégradé os réaliste -->
-                                <linearGradient id="gradOs" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#cbd5e1"/>
-                                    <stop offset="50%" stop-color="#f8fafc"/>
-                                    <stop offset="100%" stop-color="#cbd5e1"/>
-                                </linearGradient>
-                                <!-- Dégradé muscle strié réaliste -->
-                                <linearGradient id="gradMuscle" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#991b1b"/>
-                                    <stop offset="50%" stop-color="#dc2626"/>
-                                    <stop offset="100%" stop-color="#7f1d1d"/>
-                                </linearGradient>
-                            </defs>
-
-                            <!-- 1. SILHOUETTE ANATOMIQUE DU CORPS HUMAIN -->
-                            <path d="M180,22 C156,22 142,40 144,66 C145,84 156,96 164,102 L162,122 C132,128 104,136 94,154 C84,174 74,230 62,285 C54,315 44,342 46,356 C48,366 58,364 64,352 L76,320 C84,282 96,225 106,192 L114,265 C116,292 108,320 108,350 C108,405 118,465 124,515 L122,605 C120,624 108,636 112,644 C118,650 142,648 146,636 L150,520 C156,465 166,405 174,358 L180,358 L186,358 C194,405 204,465 210,520 L214,636 C218,648 242,650 248,644 C252,636 240,624 238,605 L236,515 C242,465 252,405 252,350 C252,320 244,292 246,265 L254,192 C264,225 276,282 284,320 L296,352 C302,364 312,366 314,356 C316,342 306,315 298,285 C286,230 276,174 266,154 C256,136 228,128 198,122 L196,102 C204,96 215,84 216,66 C218,40 204,22 180,22 Z" 
-                                  fill="url(#gradCorps)" stroke="#64748b" stroke-width="2"/>
-
-                            <!-- 2. COUCHE OSTÉOLOGIE (SQUELETTE RÉALISTE) -->
-                            <g class="couche-anatomie" data-type="os">
-                                <!-- Crâne anatomique -->
-                                <path class="zone-anat" data-id="crane" d="M180,26 C159,26 147,42 149,64 C150,76 158,84 164,88 L166,98 L194,98 L196,88 C202,84 210,76 211,64 C213,42 201,26 180,26 Z" fill="url(#gradOs)" stroke="#94a3b8" stroke-width="1.5"/>
-                                <!-- Colonne vertébrale -->
-                                <path class="zone-anat" data-id="rachis" d="M174,102 L186,102 L188,315 L172,315 Z" fill="url(#gradOs)" stroke="#94a3b8" stroke-dasharray="6,3"/>
-                                <!-- Cage thoracique (Côtes + Sternum) -->
-                                <path class="zone-anat" data-id="thorax_os" d="M132,140 Q180,132 228,140 Q236,195 222,235 Q180,222 138,235 Q124,195 132,140 Z" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-dasharray="8,5"/>
-                                <!-- Humérus Droit -->
-                                <path class="zone-anat" data-id="humerus" d="M102,148 C96,148 94,156 96,164 L78,242 C76,250 84,254 88,246 L108,164 C110,156 108,148 102,148 Z" fill="url(#gradOs)" stroke="#94a3b8"/>
-                                <!-- Fémur Droit -->
-                                <path class="zone-anat" data-id="femur_d" d="M136,332 C128,332 124,342 128,354 L134,475 C132,485 148,485 146,475 L146,350 C146,340 142,332 136,332 Z" fill="url(#gradOs)" stroke="#94a3b8"/>
-                                <!-- Fémur Gauche -->
-                                <path class="zone-anat" data-id="femur_g" d="M224,332 C232,332 236,342 232,354 L226,475 C228,485 212,485 214,475 L214,350 C214,340 218,332 224,332 Z" fill="url(#gradOs)" stroke="#94a3b8"/>
-                            </g>
-
-                            <!-- 3. COUCHE MYOLOGIE (MUSCLES ANATOMIQUES STRIÉS) -->
-                            <g class="couche-anatomie" data-type="muscle">
-                                <!-- Grand Pectoral Droit (en éventail) -->
-                                <path class="zone-anat" data-id="pectoral" d="M176,136 L114,146 C112,168 122,190 144,194 C162,196 175,186 176,172 Z" fill="url(#gradMuscle)" opacity="0.92" stroke="#fca5a5" stroke-width="1"/>
-                                <!-- Biceps Brachial Gauche (fusiforme) -->
-                                <path class="zone-anat" data-id="biceps" d="M258,154 C272,175 278,215 268,242 C258,236 250,200 250,164 Z" fill="url(#gradMuscle)" opacity="0.92" stroke="#fca5a5" stroke-width="1"/>
-                                <!-- Quadriceps Fémoral Droit (4 chefs musculaires) -->
-                                <path class="zone-anat" data-id="quadriceps" d="M122,340 C112,385 116,440 132,475 L148,475 C156,435 156,380 148,340 Z" fill="url(#gradMuscle)" opacity="0.9" stroke="#fca5a5" stroke-width="1"/>
-                            </g>
-
-                            <!-- 4. COUCHE SPLANCHNOLOGIE (ORGANES INTERNES DÉTAILLÉS) -->
-                            <g class="couche-anatomie" data-type="organe">
-                                <!-- Encéphale (Cerveau avec circonvolutions) -->
-                                <path class="zone-anat" data-id="cerveau" d="M180,30 C162,30 153,43 155,60 C157,68 168,72 180,72 C192,72 203,68 205,60 C207,43 198,30 180,30 Z" fill="#fda4af" stroke="#f43f5e" stroke-width="1.5"/>
-                                <!-- Poumon Droit -->
-                                <path class="zone-anat" data-id="poumon_d" d="M172,142 C152,142 134,165 132,208 C144,214 162,212 172,204 Z" fill="#f472b6" opacity="0.9" stroke="#fbcfe8" stroke-width="1.2"/>
-                                <!-- Poumon Gauche -->
-                                <path class="zone-anat" data-id="poumon_g" d="M188,142 C208,142 226,165 228,208 C216,214 198,212 188,204 Z" fill="#f472b6" opacity="0.9" stroke="#fbcfe8" stroke-width="1.2"/>
-                                <!-- Cœur anatomique (incliné à gauche) -->
-                                <path class="zone-anat" data-id="coeur" d="M182,162 C192,152 208,164 202,186 C198,200 186,208 178,206 C172,196 172,172 182,162 Z" fill="#991b1b" stroke="#fecdd3" stroke-width="1.8"/>
-                                <!-- Foie (Hypochondre droit) -->
-                                <path class="zone-anat" data-id="foie" d="M132,218 L196,222 C188,242 156,252 132,244 Z" fill="#78350f" stroke="#d97706" stroke-width="1.2"/>
-                            </g>
-                        </svg>
-                        <span class="indication-3d">👆 Touchez un os, muscle ou organe</span>
-                    </div>
-                 <span class="indication-3d">👆 Touchez un os, muscle ou organe</span>
-    </div>
-
-    <div class="panneau-infos-3d">
-        <span id="badgeCategorie3D" class="badge">Sélectionnez une structure</span>
-        <h3 id="titreStructure3D">Aucune structure sélectionnée</h3>
-        <p id="descStructure3D">Touchez un élément sur le corps humain pour afficher son explication.</p>
-        <div id="astuceStructure3D" class="astuce-examen" style="display: none;">
-            <strong>💡 Point clé :</strong> <span id="texteAstuce3D"></span>
+     <!-- PARTIE A : PLANCHES HD & PARTIE B : MODÈLES 3D .GLB -->
+      <section id="section-anatomie3d" class="bloc-section">
+        <div class="entete-section"><h2>🖼️ Planches Anatomiques HD</h2><p>Touchez un numéro pour afficher l'explication.</p></div>
+        <div id="filtresPlanchesImg" class="filtres-3d"></div>
+        <div class="grille-atlas-3d" style="margin-bottom:30px;">
+          <div class="boite-canvas-3d" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <div style="position:relative;width:100%;max-width:420px;border-radius:10px;overflow:hidden;">
+              <img id="imagePlancheHd" src="images/coeur3d.png" alt="Planche" style="width:100%;display:block;transition:transform 0.3s;">
+              <div id="calqueReperesImg" style="position:absolute;inset:0;"></div>
+            </div>
+            <button type="button" id="btnZoomImg" style="margin-top:10px;">🔍 Zoom</button>
+          </div>
+          <div class="fiche-info-3d">
+            <span id="badgeCategorieImg" class="badge">Anatomie</span>
+            <h3 id="titreStructureImg">Sélectionnez un repère</h3>
+            <p id="descStructureImg">Cliquez sur un numéro sur l'image.</p>
+            <div id="astuceStructureImg" class="astuce-examen" style="display:none;"><strong>💡 Point clé :</strong> <span id="texteAstuceImg"></span></div>
+          </div>
         </div>
-    </div>
-</div>
 
-            </section>
+        <div class="entete-section"><h2>🧊 Modèles 3D Interactifs (.GLB)</h2><p>Glissez pour tourner à 360°.</p></div>
+        <div id="filtresModelesGlb" class="filtres-3d"></div>
+        <div class="grille-atlas-3d">
+          <div class="boite-canvas-3d" style="padding:0;overflow:hidden;">
+            <model-viewer id="visionneuseGlb" src="models/cerveau.glb" camera-controls auto-rotate shadow-intensity="1" style="width:100%;height:100%;"></model-viewer>
+          </div>
+          <div class="fiche-info-3d">
+            <span id="badgeCategorieGlb" class="badge">Modèle 3D</span>
+            <h3 id="titreStructureGlb">Cerveau 3D</h3>
+            <p id="descStructureGlb">Manipulez le modèle dans l'espace.</p>
+            <div id="astuceStructureGlb" class="astuce-examen"><strong>💡 Astuce :</strong> <span id="texteAstuceGlb">Pincez avec deux doigts pour zoomer.</span></div>
+          </div>
+        </div>
+      </section>
+
             <!-- Section Catalogue des Cours & PDF -->
             <section id="section-cours" class="bloc-section">
                 <div class="entete-section">
