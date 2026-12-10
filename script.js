@@ -2363,7 +2363,7 @@ if (imageQrCode) {
 
 if (btnPartagerWhatsApp) {
     btnPartagerWhatsApp.addEventListener("click", function() {
-        const message = "🩺 *MEDMOLA — Faculté de Médecine UNIKIN* 🇨🇩\n\nAccédez gratuitement aux syllabi PDF, vidéos de cours, flashcards, QCM corrigés et calculateurs médicaux (installable sur téléphone) :\n👉 " + lienOfficielSite;
+        const message = "🩺 *MEDMOLA — Faculté de Médecine UNIKIN* 🇨🇩\n\nAccédez gratuitement aux syllabus PDF, vidéos de cours, flashcards, QCM corrigés et calculateurs médicaux (installable sur téléphone) :\n👉 " + lienOfficielSite;
         const urlWhatsApp = "https://wa.me" + encodeURIComponent(message);
         window.open(urlWhatsApp, "_blank");
     });

@@ -5,6 +5,7 @@
   <title>MEDMOLA — Faculté de Médecine UNIKIN (Cours, QCM, Anatomie)</title>
   <meta name="description" content="Application hors ligne pour les étudiants en Médecine de l'Université de Kinshasa (UNIKIN). Consultez vos syllabus PDF, flashcards, QCM et atlas anatomique.">
   <meta name="keywords" content="MEDMOLA, UNIKIN, Faculté de Médecine, Kinshasa, Syllabus médecine, QCM médecine, Jean Molambo">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d9488">
@@ -30,6 +31,7 @@
                 <a href="#section-quiz">QCM</a>
                 <a href="#section-outils">Outils & Notes</a>
                 <a href="#section-videos">Vidéos</a>
+            </div>
             <div class="nav-profil">
                 <button id="btnInstallerApp" class="btn-primaire" style="display: none; padding: 6px 12px; font-size: 13px; border: 1px solid #0d9488; cursor: pointer;">📲 Installer l'App</button>
                 <button id="btnModeSombre" class="btn-theme" title="Activer/Désactiver le mode nuit">🌙 Mode Nuit</button>
@@ -160,6 +162,19 @@
                         </svg>
                         <span class="indication-3d">👆 Touchez un os, muscle ou organe</span>
                     </div>
+                 <span class="indication-3d">👆 Touchez un os, muscle ou organe</span>
+    </div>
+
+    <div class="panneau-infos-3d">
+        <span id="badgeCategorie3D" class="badge">Sélectionnez une structure</span>
+        <h3 id="titreStructure3D">Aucune structure sélectionnée</h3>
+        <p id="descStructure3D">Touchez un élément sur le corps humain pour afficher son explication.</p>
+        <div id="astuceStructure3D" class="astuce-examen" style="display: none;">
+            <strong>💡 Point clé :</strong> <span id="texteAstuce3D"></span>
+        </div>
+    </div>
+</div>
+
             </section>
             <!-- Section Catalogue des Cours & PDF -->
             <section id="section-cours" class="bloc-section">
@@ -285,21 +300,10 @@
   <p>Partagez l'application avec vos camarades de promotion en auditoire.</p>
   
   <!-- QR Code généré automatiquement avec la nouvelle URL -->
-  <img 
-    src="https://qrserver.com" 
-    alt="QR Code MEDMOLA" 
-    style="margin: 15px auto; display: block; border-radius: 8px;"
-  />
-
-  <!-- Bouton de partage WhatsApp avec la nouvelle URL -->
-  <a 
-    href="https://whatsapp.com" 
-    target="_blank" 
-    rel="noopener noreferrer"
-    style="display: inline-block; background-color: #25D366; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold;"
-  >
+  <img id="imageQrCodeMedmola" src="" alt="QR Code MEDMOLA" style="margin: 15px auto; display: block; border-radius: 8px;" />
+<button type="button" id="btnPartagerWhatsApp" style="background-color: #25D366; color: white; padding: 12px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
     💬 Partager sur WhatsApp
-  </a>
+</button>
 </section>
 
                <!-- Section Vidéos de Cours & Travaux Pratiques -->
@@ -425,7 +429,7 @@ au moral.</span> </div>
             </div>
         </div>
     </div>
-    <script src="https://cloudflare.com"></script>
-    <script src="script.js"></script>
+   <script src="https://cloudflare.com"></script>
+<script src="script.js"></script>
 </body>
 </html>
