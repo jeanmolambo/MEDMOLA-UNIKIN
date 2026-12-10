@@ -343,6 +343,7 @@ if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
 }
 
+
 function afficherPagePdf(numPage) {
     if (!documentPdfCharge || !canvasPdf) return;
     infoPagePdf.textContent = "Page " + numPage + " / " + documentPdfCharge.numPages;
@@ -608,7 +609,7 @@ const banqueQuestions = [
         explication: "."
     },
     {
-        matiere: "Cytologie ",
+        matiere: "Cytologie",
         question: "Un des organites parmi les assertions ci dessous intervient dans l’élimination de certains xénobiotiques ainsi que dans diverses fonctions sécrétoires selon les types des cellules ?",
         options: ["Réticulum endoplasmique rugueux( RER) ", "vacuole", "AG", "REL"],
         reponse: "Réticulum endoplasmique rugueux( RER) ",
@@ -1721,7 +1722,23 @@ function chargerQuestion() {
     titre.textContent = "🧠 QCM Médical (" + matiereActuelle + ")";
 
     const selectMatiere = document.createElement("select");
-    const matieres = ["Toutes", "Splanchnologie digestive", "Biologie moléculaire", "Splanchnologie thoracique", "Splanchnologie urogénitale", "Splanchnologie maxillo-faciale", "Histologie", "Histologie spéciale", "Anatomie", "Biochimie", "Physiologie", "Bio animaele", "Pathologie Tropicale"];
+    const matieres = [
+    "Toutes",
+    "Anatomie",
+    "Bio animale",
+    "Biochimie",
+    "Biologie moléculaire",
+    "Cytologie",
+    "Histologie",
+    "Histologie spéciale",
+    "Pathologie Tropicale",
+    "Physiologie",
+    "Splanchnologie digestive",
+    "Splanchnologie maxillo-faciale",
+    "Splanchnologie thoracique",
+    "Splanchnologie urogénitale"
+];
+;
     matieres.forEach(function(m) {
         const option = document.createElement("option");
         option.value = m;
@@ -1961,12 +1978,12 @@ if (statutNote) statutNote.textContent = "Notes effacées";
 // =========================================================
 // 7. LANCEMENT DIRECT DU PORTAIL
 // =========================================================
-const compteur = document.getElementById("compteurCours");{
+const compteur = document.getElementById("compteurCours");
 if (compteur) compteur.textContent = listeCours.length;
 appliquerThemeSauvegarde();
 afficherCours();
 chargerQuestion();
-}
+
 // =========================================================
 // 8. BIBLIOTHÈQUE DE VIDÉOS DE COURS (HORS LIGNE)
 // =========================================================
@@ -2338,7 +2355,7 @@ const imageQrCode = document.getElementById("imageQrCodeMedmola");
 const btnPartagerWhatsApp = document.getElementById("btnPartagerWhatsApp");
 const lienOfficielSite = window.location.href.startsWith("http")
     ? window.location.href.split("#")[0]
-    : "https://github.com";
+    : "https://github.io";
 
 if (imageQrCode) {
     imageQrCode.src = "https://qrserver.com" + encodeURIComponent(lienOfficielSite);
@@ -2347,10 +2364,11 @@ if (imageQrCode) {
 if (btnPartagerWhatsApp) {
     btnPartagerWhatsApp.addEventListener("click", function() {
         const message = "🩺 *MEDMOLA — Faculté de Médecine UNIKIN* 🇨🇩\n\nAccédez gratuitement aux syllabi PDF, vidéos de cours, flashcards, QCM corrigés et calculateurs médicaux (installable sur téléphone) :\n👉 " + lienOfficielSite;
-        const urlWhatsApp = "https://whatsapp.com" + encodeURIComponent(message);
+        const urlWhatsApp = "https://wa.me" + encodeURIComponent(message);
         window.open(urlWhatsApp, "_blank");
     });
 }
+
 // =========================================================
 // 12. ATLAS ANATOMIQUE INTERACTIF (100% HORS LIGNE)
 // =========================================================
