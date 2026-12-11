@@ -1,31 +1,64 @@
-const CACHE_VER = "medmola-v5";
-const ASSETS = [
-    "./", "./index.html", "./style.css", "./script.js", "./manifest.json",
-    "./js/model-viewer.min.js",
-    "./images/unikin.png", "./images/unikin2.png", "./images/stestho.png",
-    "./images/coeur3d.png", "./images/crane3d.png", "./images/thorax3d.png",
-    "./models/cerveau.glb", "./models/cerveau et vaisseaux.glb",
-    "./models/corps.glb", "./models/ les lobes du cerveau.glb"
+const NOM_CACHE = "medmola-unikin-v8";
+
+const FICHIERS_A_CACHER = [
+    "./",
+    "./index.html",
+    "./style.css",
+    "./script.js",
+    "./manifest.json",
+    "./images/unikin.png",
+    "./images/unikin2.png",
+    "./images/stestho.png",
+    "./images/coeur3d.png",
+    "./images/crane3d.png",
+    "./images/thorax3d.png",
+    "./models/cerveau.glb",
+    "./models/cerveau et vaisseaux.glb",
+    "./models/corps.glb",
+    "./models/les lobes du cerveau.glb"
 ];
 
-self.addEventListener("install", e => {
+self.addEventListener("install", function(event) {
     self.skipWaiting();
-    e.waitUntil(caches.open(CACHE_VER).then(c => c.addAll(ASSETS)));
+    event.waitUntil(
+        caches.open(NOM_CACHE).then(function(cache) {
+            return cache.addAll(FICHIERS_A_CACHER);
+        })
+    );
 });
 
-self.addEventListener("activate", e => {
-    e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => k !== CACHE_VER && caches.delete(k)))));
+self.addEventListener("activate", function(event) {
+    event.waitUntil(
+        caches.keys().then(function(cles) {
+            return Promise.all(
+                cles.map(function(cle) {
+                    if (cle !== NOM_CACHE) {
+                        return caches.delete(cle);
+                    }
+                })
+            );
+        })
+    );
     return self.clients.claim();
 });
 
-self.addEventListener("fetch", e => {
-    if (e.request.method !== "GET") return;
-    e.respondWith(
-        caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
-            if (res && res.status === 200 && res.type === "basic") {
-                caches.open(CACHE_VER).then(c => c.put(e.request, res.clone()));
+self.addEventListener("fetch", function(event) {
+    if (event.request.method !== "GET") return;
+
+    event.respondWith(
+        caches.match(event.request).then(function(reponseCache) {
+            if (reponseCache) {
+                return reponseCache;
             }
-            return res;
-        }))
+            return fetch(event.request).then(function(reponseReseau) {
+                if (reponseReseau && reponseReseau.status === 200) {
+                    const copieReponse = reponseReseau.clone();
+                    caches.open(NOM_CACHE).then(function(cache) {
+                        cache.put(event.request, copieReponse);
+                    });
+                }
+                return reponseReseau;
+            });
+        })
     );
 });

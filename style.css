@@ -1322,3 +1322,10 @@ body { background-color: #f1f5f9; color: #0f172a; }
 .carte-cours, .zone-quiz, .modale-contenu.modale-large { background: #ffffff; color: #0f172a; }
 body.mode-sombre .carte-outil { color: #f1f5f9; }
 body.mode-sombre .carte-outil textarea { background-color: #0f172a; color: #f1f5f9; }
+/* ================= SÉCURITÉ LECTEUR 3D .GLB ================= */
+model-viewer {
+    display: block;
+    width: 100%;
+    height: 420px;
+    background-color: #0f172a;
+}
