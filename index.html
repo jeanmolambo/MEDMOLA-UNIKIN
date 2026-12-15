@@ -378,8 +378,13 @@ au moral.</span> </div>
             </div>
         </div>
     </div>
-    <script type="module" src="https://googleapis.com"></script>
-  <script src="https://cloudflare.com"></script>
+      <script>
+    const s3d = document.createElement("script");
+    s3d.type = "module";
+    s3d.src = "https://googleapis.com" + "/ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
+    document.head.appendChild(s3d);
+  </script>
   <script src="script.js"></script>
 </body>
 </html>
+
