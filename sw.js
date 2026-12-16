@@ -1,4 +1,4 @@
-const NOM_CACHE = "medmola-unikin-v8";
+const NOM_CACHE = "medmola-unikin-v9";
 
 const FICHIERS_A_CACHER = [
     "./",
@@ -9,9 +9,6 @@ const FICHIERS_A_CACHER = [
     "./images/unikin.png",
     "./images/unikin2.png",
     "./images/stestho.png",
-    "./images/coeur3d.png",
-    "./images/crane3d.png",
-    "./images/thorax3d.png",
 ];
 
 self.addEventListener("install", function(event) {

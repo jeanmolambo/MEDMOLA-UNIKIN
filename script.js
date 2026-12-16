@@ -2355,17 +2355,164 @@ const imageQrCode = document.getElementById("imageQrCodeMedmola");
 const btnPartagerWhatsApp = document.getElementById("btnPartagerWhatsApp");
 const lienOfficielSite = window.location.href.startsWith("http")
     ? window.location.href.split("#")[0]
-    : "https://github.io";
+    :"https://jeanmolambo.github.io/MEDMOLA-UNIKIN/";
 
 if (imageQrCode) {
-    imageQrCode.src = "https://qrserver.com" + encodeURIComponent(lienOfficielSite);
+    imageQrCode.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(lienOfficielSite);
 }
 
 if (btnPartagerWhatsApp) {
     btnPartagerWhatsApp.addEventListener("click", function() {
         const message = "🩺 *MEDMOLA — Faculté de Médecine UNIKIN* 🇨🇩\n\nAccédez gratuitement aux syllabus PDF, vidéos de cours, flashcards, QCM corrigés et calculateurs médicaux (installable sur téléphone) :\n👉 " + lienOfficielSite;
-        const urlWhatsApp = "https://wa.me" + encodeURIComponent(message);
+        const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(message);
         window.open(urlWhatsApp, "_blank");
     });
 }
 
+
+// Navigation entre onglets
+function changerOnglet(event, idOnglet) {
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(idOnglet).style.display = 'block';
+  event.currentTarget.classList.add('active');
+}
+
+// Affichage dynamique des formulaires médicaux
+function afficherChampsFormule() {
+  const choix = document.getElementById('select-formule').value;
+  document.querySelectorAll('.formule-box').forEach(box => box.style.display = 'none');
+  document.getElementById('form-' + choix).style.display = 'block';
+  document.getElementById('med-resultat').innerHTML = 'Entrez les valeurs ci-dessus.';
+}
+
+// 1. Calcul IMC
+function calculerIMC() {
+  const poids = parseFloat(document.getElementById('imc-poids').value);
+  const tailleCm = parseFloat(document.getElementById('imc-taille').value);
+  if (!poids || !tailleCm) return afficherErreurMed();
+  
+  const tailleM = tailleCm / 100;
+  const imc = poids / (tailleM * tailleM);
+  let statut = '';
+  if (imc < 18.5) statut = 'Insuffisance pondérale';
+  else if (imc < 25) statut = 'Corpulence normale';
+  else if (imc < 30) statut = 'Surpoids';
+  else statut = 'Obésité';
+
+  document.getElementById('med-resultat').innerHTML = 
+    `<strong>IMC : ${imc.toFixed(1)} kg/m²</strong><br>Statut : ${statut}`;
+}
+
+// 2. Score de Glasgow
+function calculerGlasgow() {
+  const y = parseInt(document.getElementById('gcs-y').value);
+  const v = parseInt(document.getElementById('gcs-v').value);
+  const m = parseInt(document.getElementById('gcs-m').value);
+  const total = y + v + m;
+
+  let etat = '';
+  if (total === 15) etat = 'Conscience normale';
+  else if (total >= 13) etat = 'Traumatisme crânien léger';
+  else if (total >= 9) etat = 'Traumatisme crânien modéré';
+  else etat = 'Coma / Traumatisme sévère (≤ 8)';
+
+  document.getElementById('med-resultat').innerHTML = 
+    `<strong>Score GCS : ${total} / 15</strong> (Y${y} V${v} M${m})<br>Évaluation : ${etat}`;
+}
+
+// 3. Posologie Pédiatrique
+function calculerPediatrie() {
+  const poids = parseFloat(document.getElementById('ped-poids').value);
+  const doseKg = parseFloat(document.getElementById('ped-dose').value);
+  const prises = parseInt(document.getElementById('ped-prises').value);
+  const conc = parseFloat(document.getElementById('ped-conc').value);
+  if (!poids || !doseKg) return afficherErreurMed();
+
+  const doseTotaleJour = poids * doseKg;
+  const doseParPrise = doseTotaleJour / prises;
+  let texteSirop = '';
+
+  if (conc && conc > 0) {
+    const mlParPrise = (doseParPrise * 5) / conc;
+    texteSirop = `<br>Volume sirop : <strong>${mlParPrise.toFixed(1)} mL</strong> par prise`;
+  }
+
+  document.getElementById('med-resultat').innerHTML = 
+    `<strong>Dose totale : ${doseTotaleJour.toFixed(1)} mg/jour</strong><br>` +
+    `Soit <strong>${doseParPrise.toFixed(1)} mg</strong> par prise (${prises}x/j)` + texteSirop;
+}
+
+// 4. Calcul Cockcroft-Gault
+function calculerCockcroft() {
+  const k = parseFloat(document.getElementById('cg-sexe').value);
+  const age = parseFloat(document.getElementById('cg-age').value);
+  const poids = parseFloat(document.getElementById('cg-poids').value);
+  const creat = parseFloat(document.getElementById('cg-creat').value);
+  if (!age || !poids || !creat) return afficherErreurMed();
+
+  const clairance = ((140 - age) * poids * k) / creat;
+  document.getElementById('med-resultat').innerHTML = 
+    `<strong>Clairance : ${clairance.toFixed(1)} mL/min</strong><br><small>Formule de Cockcroft-Gault</small>`;
+}
+
+// 5. Conversion Créatinine
+function calculerConvCreat() {
+  const val = parseFloat(document.getElementById('creat-val').value);
+  const sens = document.getElementById('creat-sens').value;
+  if (!val) return afficherErreurMed();
+
+  if (sens === 'mg_to_umol') {
+    const umol = val * 88.4;
+    document.getElementById('med-resultat').innerHTML = `<strong>${val} mg/dL = ${umol.toFixed(1)} µmol/L</strong>`;
+  } else {
+    const mg = val / 88.4;
+    document.getElementById('med-resultat').innerHTML = `<strong>${val} µmol/L = ${mg.toFixed(2)} mg/dL</strong>`;
+  }
+}
+
+// 6. Calcul Débit Perfusion
+function calculerPerfusion() {
+  const vol = parseFloat(document.getElementById('perf-vol').value);
+  const heures = parseFloat(document.getElementById('perf-temps').value);
+  const calibre = parseFloat(document.getElementById('perf-calibre').value);
+  if (!vol || !heures) return afficherErreurMed();
+
+  const gouttesMin = (vol * calibre) / (heures * 60);
+  const mlHeure = vol / heures;
+  document.getElementById('med-resultat').innerHTML = 
+    `<strong>Débit : ${Math.round(gouttesMin)} gouttes/min</strong><br>Soit ${mlHeure.toFixed(1)} mL/heure`;
+}
+
+// 7. Conversion Température
+function calculerTemp() {
+  const val = parseFloat(document.getElementById('temp-val').value);
+  const sens = document.getElementById('temp-sens').value;
+  if (isNaN(val)) return afficherErreurMed();
+
+  if (sens === 'c_to_f') {
+    const f = (val * 9/5) + 32;
+    document.getElementById('med-resultat').innerHTML = `<strong>${val} °C = ${f.toFixed(1)} °F</strong>`;
+  } else {
+    const c = (val - 32) * 5/9;
+    document.getElementById('med-resultat').innerHTML = `<strong>${val} °F = ${c.toFixed(1)} °C</strong>`;
+  }
+}
+
+function afficherErreurMed() {
+  document.getElementById('med-resultat').innerHTML = 'Veuillez remplir tous les champs obligatoires.';
+}
+
+// Logique Calculatrice Scientifique
+const ecran = document.getElementById('calc-ecran');
+function ajouterCaractere(val) { if (ecran) ecran.value += val; }
+function ajouterFonction(func) { if (ecran) ecran.value += func; }
+function effacerTout() { if (ecran) ecran.value = ''; }
+function supprimerDernier() { if (ecran) ecran.value = ecran.value.slice(0, -1); }
+function calculerResultat() {
+  if (!ecran) return;
+  try {
+    const res = Function('"use strict";return (' + ecran.value + ')')();
+    ecran.value = Number.isFinite(res) ? res : 'Erreur';
+  } catch (e) { ecran.value = 'Erreur'; }
+}

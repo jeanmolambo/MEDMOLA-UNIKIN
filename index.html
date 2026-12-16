@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>MEDMOLA — Faculté de Médecine UNIKIN (Cours, QCM, Anatomie)</title>
-  <meta name="description" content="Application hors ligne pour les étudiants en Médecine de l'Université de Kinshasa (UNIKIN). Consultez vos syllabus PDF, flashcards, QCM et atlas anatomique.">
+  <title>MEDMOLA — Faculté de Médecine UNIKIN</title>
+  <meta name="description" content="MEDMOLA crée par Jean Mola Mbo pour les étudiants en Médecine de l'Université de Kinshasa et autres universités (UNIKIN). Consultez vos syllabus PDF, flashcards, QCM et atlas anatomique.">
   <meta name="keywords" content="MEDMOLA, UNIKIN, Faculté de Médecine, Kinshasa, Syllabus médecine, QCM médecine, Jean Molambo">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="style.css">
@@ -26,7 +26,6 @@
             <div class="nav-liens">
                 <a href="#accueil">Accueil</a>
                 <a href="#section-flashcards">Flashcards</a>
-                <a href="#section-anatomie3d">Anatomie 3D</a>
                 <a href="#section-cours">Syllabus PDF</a>
                 <a href="#section-quiz">QCM</a>
                 <a href="#section-outils">Outils & Notes</a>
@@ -34,7 +33,9 @@
             </div>
             <div class="nav-profil">
                 <button id="btnInstallerApp" class="btn-primaire" style="display: none; padding: 6px 12px; font-size: 13px; border: 1px solid #0d9488; cursor: pointer;">📲 Installer l'App</button>
-                <button id="btnModeSombre" class="btn-theme" title="Activer/Désactiver le mode nuit">🌙 Mode Nuit</button>
+             <button type="button" id="btnPartagerWhatsApp" style="background-color: #25D366; color: white; padding: 6px 12px; font-size: 13px; border: 1px solid #0d9488; cursor: pointer;">
+    💬 Partager sur WhatsApp</button>   
+     <button id="btnModeSombre" class="btn-theme" title="Activer/Désactiver le mode nuit">🌙 Mode Nuit</button>
             </div>
 
         </nav>
@@ -51,7 +52,7 @@
              <div class="hero-boutons">
                  <a href="#section-cours" class="btn-primaire">📚 Explorer les cours</a>
                  <a href="#section-quiz" class="btn-secondaire">🧠 Lancer un QCM</a>
-             </div>
+                </div>
          </div>
         </section>
 
@@ -71,7 +72,7 @@
             </div>
             <div class="stat-carte">
                 <span class="stat-nombre">100%</span>
-                <span class="stat-label">Accès Hors Ligne</span>
+                <span class="stat-label">Médicale</span>
             </div>
         </section>
 
@@ -169,7 +170,7 @@
                 </div>
                 <!-- Outil 4 : Minuteur de Blocus Pomodoro (Focus Étudiant) -->
                 <div class="carte-outil" style="border-top: 4px solid #f59e0b;">
-                    <h2>⏱️ Mode Blocus UNIKIN (Focus)</h2>
+                    <h2>⏱️ Mode 100% conçentré(Focus)</h2>
                     <p class="sous-texte-outil">25 min de concentration maximale, 5 min de pause.</p>
                     
                     <div style="text-align: center; margin: 14px 0;">
@@ -184,33 +185,197 @@
                         <button type="button" id="btnResetChrono" class="btn-deco">🔄 Réinitialiser</button>
                     </div>
                 </div>
+                <!-- Conteneur de la calculatrice scientifique -->
+<div id="med-calc-app" class="med-calc-container">
+  <!-- Onglets de navigation -->
+  <div class="med-tabs">
+    <button class="tab-btn active" onclick="changerOnglet(event, 'onglet-med')">Calculs Médicaux</button>
+    <button class="tab-btn" onclick="changerOnglet(event, 'onglet-sci')">Scientifique</button>
+  </div>
+
+  <!-- ONGLET 1 : CALCULS MÉDICAUX -->
+  <div id="onglet-med" class="tab-content active">
+    <label for="select-formule">Choisir un calcul clinique :</label>
+    <select id="select-formule" onchange="afficherChampsFormule()">
+      <option value="imc">IMC (Indice de Masse Corporelle)</option>
+      <option value="glasgow">Score de Glasgow (GCS)</option>
+      <option value="pediatrie">Posologie Pédiatrique (mg/kg/j)</option>
+      <option value="cockcroft">Clairance Créatinine (Cockcroft-Gault)</option>
+      <option value="creat_conv">Conversion Créatinine (mg/dL ↔ µmol/L)</option>
+      <option value="perfusion">Débit de perfusion (gouttes/min)</option>
+      <option value="temp">Conversion Température (°C ↔ °F)</option>
+    </select>
+
+    <!-- 1. Formulaire IMC -->
+    <div id="form-imc" class="formule-box">
+      <input type="number" id="imc-poids" placeholder="Poids (kg)" step="0.1">
+      <input type="number" id="imc-taille" placeholder="Taille (cm)" step="1">
+      <button class="btn-action" onclick="calculerIMC()">Calculer l'IMC</button>
+    </div>
+
+    <!-- 2. Formulaire Score de Glasgow -->
+    <div id="form-glasgow" class="formule-box" style="display:none;">
+      <label>Ouverture des yeux (Y) :</label>
+      <select id="gcs-y">
+        <option value="4">4 - Spontanée</option>
+        <option value="3">3 - À la demande (bruit)</option>
+        <option value="2">2 - À la douleur</option>
+        <option value="1">1 - Aucune</option>
+      </select>
+
+      <label>Réponse verbale (V) :</label>
+      <select id="gcs-v">
+        <option value="5">5 - Orientée</option>
+        <option value="4">4 - Confuse</option>
+        <option value="3">3 - Inappropriée</option>
+        <option value="2">2 - Incompréhensible</option>
+        <option value="1">1 - Aucune</option>
+      </select>
+
+      <label>Réponse motrice (M) :</label>
+      <select id="gcs-m">
+        <option value="6">6 - Obéit aux ordres</option>
+        <option value="5">5 - Orientée à la douleur</option>
+        <option value="4">4 - Évitement (retrait)</option>
+        <option value="3">3 - Flexion stéréotypée (décortication)</option>
+        <option value="2">2 - Extension stéréotypée (décérébration)</option>
+        <option value="1">1 - Aucune</option>
+      </select>
+      <button class="btn-action" onclick="calculerGlasgow()">Calculer le Score GCS</button>
+    </div>
+
+    <!-- 3. Formulaire Posologie Pédiatrique -->
+    <div id="form-pediatrie" class="formule-box" style="display:none;">
+      <input type="number" id="ped-poids" placeholder="Poids de l'enfant (kg)" step="0.1">
+      <input type="number" id="ped-dose" placeholder="Dose prescrite (mg/kg/jour)" step="0.1">
+      <select id="ped-prises">
+        <option value="1">1 prise / jour (toutes les 24h)</option>
+        <option value="2">2 prises / jour (toutes les 12h)</option>
+        <option value="3" selected>3 prises / jour (toutes les 8h)</option>
+        <option value="4">4 prises / jour (toutes les 6h)</option>
+      </select>
+      <input type="number" id="ped-conc" placeholder="Optionnel : Concentration sirop (mg pour 5 mL)" step="1">
+      <button class="btn-action" onclick="calculerPediatrie()">Calculer la Posologie</button>
+    </div>
+
+    <!-- 4. Formulaire Cockcroft-Gault -->
+    <div id="form-cockcroft" class="formule-box" style="display:none;">
+      <select id="cg-sexe">
+        <option value="1.23">Homme</option>
+        <option value="1.04">Femme</option>
+      </select>
+      <input type="number" id="cg-age" placeholder="Âge (ans)">
+      <input type="number" id="cg-poids" placeholder="Poids (kg)" step="0.1">
+      <input type="number" id="cg-creat" placeholder="Créatininémie (µmol/L)" step="0.1">
+      <button class="btn-action" onclick="calculerCockcroft()">Calculer la Clairance</button>
+    </div>
+
+    <!-- 5. Conversion Créatinine -->
+    <div id="form-creat_conv" class="formule-box" style="display:none;">
+      <input type="number" id="creat-val" placeholder="Valeur de créatinine" step="0.01">
+      <select id="creat-sens">
+        <option value="mg_to_umol">mg/dL vers µmol/L</option>
+        <option value="umol_to_mg">µmol/L vers mg/dL</option>
+      </select>
+      <button class="btn-action" onclick="calculerConvCreat()">Convertir</button>
+    </div>
+
+    <!-- 6. Formulaire Perfusion -->
+    <div id="form-perfusion" class="formule-box" style="display:none;">
+      <input type="number" id="perf-vol" placeholder="Volume à perfuser (mL)">
+      <input type="number" id="perf-temps" placeholder="Durée (heures)" step="0.5">
+      <select id="perf-calibre">
+        <option value="20">Tubulure standard (20 gouttes/mL)</option>
+        <option value="15">Transfusion / Sang (15 gouttes/mL)</option>
+        <option value="60">Pédiatrie / Microgouttes (60 gouttes/mL)</option>
+      </select>
+      <button class="btn-action" onclick="calculerPerfusion()">Calculer le Débit</button>
+    </div>
+
+    <!-- 7. Formulaire Température -->
+    <div id="form-temp" class="formule-box" style="display:none;">
+      <input type="number" id="temp-val" placeholder="Valeur de température" step="0.1">
+      <select id="temp-sens">
+        <option value="c_to_f">°C vers °F</option>
+        <option value="f_to_c">°F vers °C</option>
+      </select>
+      <button class="btn-action" onclick="calculerTemp()">Convertir</button>
+    </div>
+
+    <!-- Zone de résultat médical -->
+    <div id="med-resultat" class="resultat-box">Sélectionnez un calcul et entrez les valeurs.</div>
+  </div>
+
+  <!-- ONGLET 2 : CALCULATRICE SCIENTIFIQUE -->
+  <div id="onglet-sci" class="tab-content" style="display:none;">
+    <input type="text" id="calc-ecran" readonly placeholder="0">
+    <div class="calc-touches">
+      <button onclick="ajouterFonction('Math.sin(')">sin</button>
+      <button onclick="ajouterFonction('Math.cos(')">cos</button>
+      <button onclick="ajouterFonction('Math.tan(')">tan</button>
+      <button onclick="ajouterFonction('Math.log10(')">log</button>
+      <button onclick="ajouterFonction('Math.log(')">ln</button>
+
+      <button onclick="ajouterFonction('Math.sqrt(')">√</button>
+      <button onclick="ajouterCaractere('**')">xʸ</button>
+      <button onclick="ajouterCaractere('Math.PI')">π</button>
+      <button onclick="ajouterCaractere('Math.E')">e</button>
+      <button onclick="effacerTout()" class="btn-danger">AC</button>
+
+      <button onclick="ajouterCaractere('7')">7</button>
+      <button onclick="ajouterCaractere('8')">8</button>
+      <button onclick="ajouterCaractere('9')">9</button>
+      <button onclick="ajouterCaractere('(')">(</button>
+      <button onclick="ajouterCaractere(')')">)</button>
+
+      <button onclick="ajouterCaractere('4')">4</button>
+      <button onclick="ajouterCaractere('5')">5</button>
+      <button onclick="ajouterCaractere('6')">6</button>
+      <button onclick="ajouterCaractere('*')">×</button>
+      <button onclick="ajouterCaractere('/')">÷</button>
+
+      <button onclick="ajouterCaractere('1')">1</button>
+      <button onclick="ajouterCaractere('2')">2</button>
+      <button onclick="ajouterCaractere('3')">3</button>
+      <button onclick="ajouterCaractere('+')">+</button>
+      <button onclick="ajouterCaractere('-')">−</button>
+
+      <button onclick="ajouterCaractere('0')">0</button>
+      <button onclick="ajouterCaractere('.')">.</button>
+      <button onclick="supprimerDernier()">⌫</button>
+      <button onclick="calculerResultat()" class="btn-egal">=</button>
+    </div>
+  </div>
+</div>
+
+
                 <!-- Outil 3 : Bloc-Notes Personnel d'Auditoire -->
                 <div class="carte-outil">
-                    <h2>📝 Mes Notes d'Auditoire & Stage</h2>
-                    <p class="sous-texte-outil">Sauvegardées automatiquement hors ligne sur cet appareil.</p>
+                    <h2>📝 Mes Notes , conserver quelque chose</h2>
+                    <p class="sous-texte-outil">Sauvegardées automatiquement sur cet appareil.</p>
                     <textarea id="zoneNotesEtudiant" rows="5" placeholder="Écrivez ici vos résumés de cours, posologies ou notes de stage aux Cliniques Universitaires..."></textarea>
                     <div class="actions-notes">
                         <span id="statutSauvegardeNote" class="statut-note">Prêt</span>
                         <button type="button" id="btnEffacerNotes" class="btn-deco">Effacer tout</button>
                     </div>
                 </div>
-            </section>
-            <section id="partage-unikin" style="text-align: center; padding: 20px;">
-  <h2>📲 Diffuser MEDMOLA à l'UNIKIN</h2>
+                <div class="carte-outil"> <section id="partage-unikin" style="text-align: center; padding: 20px;">
+  <h2>📲 Diffuser MEDMOLA partout</h2>
   <p>Partagez l'application avec vos camarades de promotion en auditoire.</p>
   
   <!-- QR Code généré automatiquement avec la nouvelle URL -->
   <img id="imageQrCodeMedmola" src="" alt="QR Code MEDMOLA" style="margin: 15px auto; display: block; border-radius: 8px;" />
-<button type="button" id="btnPartagerWhatsApp" style="background-color: #25D366; color: white; padding: 12px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+  <img src="images/codeqr.png" alt="codeqr" class="img-hero-titre">
+  <button type="button" id="btnPartagerWhatsApp" style="background-color: #25D366; color: white; padding: 12px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
     💬 Partager sur WhatsApp
 </button>
-</section>
-
+</section> </div>
+            </section>
                <!-- Section Vidéos de Cours & Travaux Pratiques -->
             <section id="section-videos" class="bloc-section">
                 <div class="entete-section">
                     <h2>🎬 Vidéos de Cours & Dissections</h2>
-                    <p>Visionnez les capsules vidéo explicatives hors ligne.</p>
+                    <p>Visionnez les capsules vidéo explicatives.</p>
                 </div>
 
                 <!-- Lecteur Vidéo Principal -->
@@ -232,58 +397,41 @@
                 <div id="grilleVideos" class="grille"></div>
             </section>
         </main>
-          <section class="stats-grille conteneur"><div class="stat-carte"><span><span id="badgeEtudiant" class="profil-badge">SERMENT D'HIPPOCRATE: </span></span><span class="stat-label">Au moment d’être admis au nombre des membres de la profession médicale, je prends l’engagement solennel de consacrer ma vie au service de l’humanité.
- Je garderai à mes maîtres le respect et la reconnaissance qui
- leur sont dus.
- J’exercerai mon art avec conscience et dignité.
- Je considérerai la santé de mon patient comme mon premier souci.
- Je respecterai le secret de celui qui se sera confié à moi.
- Je maintiendrai, dans toute la mesure de mes moyens,
- l’honneur et les nobles traditions de la profession médicale.
- Mes collègues seront mes frères.
- Je ne permettrai pas que des considérations de religion, da
- nation, de race, de parti ou classe sociale, viennent
- s’interposer entre mon devoir et mon patient.
- Je garderai le respect absolu de la vie humaine, dès la
- conception.
- Même sous menace, je n’admettrai pas de faire l’usage de
- mes connaissances médicales contre les lois de
- l’humanité.
- Je fais ces promesses solennellement, librement, sur
- l’honneur.</span>
-            </div>
-        </section>
-<section class="stats-grille conteneur"><div class="stat-carte"><span><span id="badgeEtudiant" class="profil-badge">TESTAMENT D'HIPPOCRATE: </span></span><span class="stat-label">C’est une reconnaissance pour le médecin d’avoir bon
-visage et juste embonpoint, selon son tempérament.
-Car d’un médecin mal portant on pense d’ordinaire qu’il
-ne saura pas non plus bien soigner les autres. Il faut
-ensuite qu’il soit net sur sa personne, bien vêtu, et qu’il
-use des parfums agréables et dont l’odeur n’ait rien de
-suspect. Car tout cela dispose le malade en sa faveur.
-Le médecin sage doit aussi, quant au moral, observer ce
-qui suit : d’abord savoir se taire, puis régler sa vie, car
-cela est très important pour la réputation.
-Il faut qu’il ait le caractère d’un parfait honnête homme, et
-qu’avec cela il soit à la fois grave et bienveillant. Car
-l’excès d’empressement même à rendre service le fera
-moins respecter. Qu’il observe ce qu’il peut se
-permettre. Car les mêmes offices rendus rarement aux
-mêmes personnes suffisent à les contenter.
-• Quant à sa tenue, elle sera d’un homme réfléchi,
-sans morgue. Autrement il paraît arrogant et dur.
-Au contraire, s’il s’abandonne au rire et à la gaieté,
-il devient fatiguant, et c’est de quoi il faut surtout
-se garder.
-• Qu’il soit honnête en toutes ses relations, car
-l’honnêteté lui est souvent d’un grand secours ; les
-malades ont maintes affaires graves avec le
-médecin, se livrant à lui sans réserve ; à toutes
-heures, il voit des femmes, des jeunes filles, des
-objets du plus grand prix ; il faut donc partout
-rester maître de lui-même.
-• Voilà ce que doit être le médecin au physique et
-au moral.</span> </div>
-        </section>
+       <!-- ================= SERMENT & TESTAMENT D'HIPPOCRATE ================= -->
+            <section class="section-serment">
+              <h2>📜 Serment d'Hippocrate</h2>
+                <p><span>
+                    Au moment d'être admis au nombre des membres de la profession médicale, je prends l'engagement solennel
+                    de consacrer ma vie au service de l'humanité. Je garderai à mes maîtres le respect et la reconnaissance
+                    qui leur sont dus. J'exercerai mon art avec conscience et dignité. Je considérerai la santé de mon
+                    patient comme mon premier souci. Je respecterai le secret de celui qui se sera confié à moi.
+                    Je maintiendrai, dans toute la mesure de mes moyens, l'honneur et les nobles traditions de la profession
+                    médicale. Mes collègues seront mes frères. Je ne permettrai pas que des considérations de religion,
+                    de nation, de race, de parti ou de classe sociale, viennent s'interposer entre mon devoir et mon patient.
+                    Je garderai le respect absolu de la vie humaine, dès la conception. Même sous menace, je n'admettrai
+                    pas de faire usage de mes connaissances médicales contre les lois de l'humanité. Je fais ces promesses
+                    solennellement, librement, sur l'honneur.</span>  
+                </p>
+
+                <h2>🏛️ Testament d'Hippocrate</h2>
+                <p>
+                   <span> C'est une reconnaissance pour le médecin d'avoir bon visage et juste embonpoint, selon son tempérament.
+                    Car d'un médecin mal portant on pense d'ordinaire qu'il ne saura pas non plus bien soigner les autres.
+                    Il faut ensuite qu'il soit net sur sa personne, bien vêtu, et qu'il use des parfums agréables et dont
+                    l'odeur n'ait rien de suspect. Car tout cela dispose le malade en sa faveur. Le médecin sage doit aussi,
+                    quant au moral, observer ce qui suit : d'abord savoir se taire, puis régler sa vie, car cela est très
+                    important pour la réputation. Il faut qu'il ait le caractère d'un parfait honnête homme, et qu'avec cela
+                    il soit à la fois grave et bienveillant. Car l'excès d'empressement même à rendre service le fera moins
+                    respecter. Qu'il observe ce qu'il peut se permettre. Car les mêmes offices rendus rarement aux mêmes
+                    personnes suffisent à les contenter. Quant à sa tenue, elle sera d'un homme réfléchi, sans morgue.
+                    Autrement il paraît arrogant et dur. Au contraire, s'il s'abandonne au rire et à la gaieté, il devient
+                    fatigant, et c'est de quoi il faut surtout se garder. Qu'il soit honnête en toutes ses relations, car
+                    l'honnêteté lui est souvent d'un grand secours ; les malades ont maintes affaires graves avec le médecin,
+                    se livrant à lui sans réserve ; à toutes heures, il voit des femmes, des jeunes filles, des objets du
+                    plus grand prix ; il faut donc partout rester maître de lui-même. Voilà ce que doit être le médecin
+                    au physique et au moral.</p>span>
+                </p>
+            </section>
         <!-- Pied de page universitaire -->
         <footer class="pied-page">
             <p><strong>MEDMOLA</strong> — Plateforme d'appui académique pour les étudiants en Médecine (UNIKIN, Kinshasa).</p>
@@ -329,6 +477,7 @@ au moral.</span> </div>
             </div>
         </div>
     </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

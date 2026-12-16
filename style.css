@@ -1229,4 +1229,101 @@ body.mode-sombre .flashcard-face {
 body.mode-sombre .flashcard-verso {
     background-color: #064e3b;
 }
-
+/*================= CALCULATRICE ================= */
+.med-calc-container {
+    width: 350px;
+    background: #1e293b;
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    font-family: sans-serif;
+    color: #f8fafc;
+    margin: 20px auto;
+  }
+  .med-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    background: #334155;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .tab-btn.active {
+    background: #0284c7;
+    color: white;
+  }
+  .tab-content label {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: #94a3b8;
+  }
+  .tab-content select, .tab-content input[type="number"] {
+    width: 100%;
+    padding: 9px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: white;
+    box-sizing: border-box;
+    font-size: 13px;
+  }
+  .btn-action {
+    width: 100%;
+    padding: 10px;
+    background: #10b981;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .btn-action:hover { background: #059669; }
+  .resultat-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: #0f172a;
+    border-left: 4px solid #38bdf8;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  #calc-ecran {
+    width: 100%;
+    height: 48px;
+    background: #0f172a;
+    border: none;
+    border-radius: 8px;
+    color: #38bdf8;
+    font-size: 20px;
+    text-align: right;
+    padding: 10px;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+  }
+  .calc-touches {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .calc-touches button {
+    padding: 11px 4px;
+    font-size: 14px;
+    border: none;
+    border-radius: 6px;
+    background: #334155;
+    color: white;
+    cursor: pointer;
+  }
+  .calc-touches button:hover { background: #475569; }
+  .btn-danger { background: #ef4444 !important; }
+  .btn-egal { background: #0284c7 !important; grid-column: span 2; font-weight: bold; }
