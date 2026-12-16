@@ -12,10 +12,6 @@ const FICHIERS_A_CACHER = [
     "./images/coeur3d.png",
     "./images/crane3d.png",
     "./images/thorax3d.png",
-    "./models/cerveau.glb",
-    "./models/cerveau et vaisseaux.glb",
-    "./models/corps.glb",
-    "./models/les lobes du cerveau.glb"
 ];
 
 self.addEventListener("install", function(event) {

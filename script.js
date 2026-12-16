@@ -2411,14 +2411,6 @@ const planchesImages = [
         ]
     }
 ];
-
-const modelesGlb = [
-    { bouton: "🧠 Cerveau", fichier: "models/cerveau.glb", categorie: "Neuroanatomie", titre: "Encéphale (3D)", description: "Observez les hémisphères, le cervelet et le tronc cérébral.", astuce: "Fissure longitudinale séparant les deux hémisphères." },
-    { bouton: "🩸 Cerveau & Vaisseaux", fichier: "models/cerveau et vaisseaux.glb", categorie: "Vascularisation", titre: "Artères Cérébrales (3D)", description: "Explorez le polygone de Willis et les artères cérébrales.", astuce: "L'artère sylvienne irrigue la face latérale." },
-    { bouton: "🧬 Lobes du Cerveau", fichier: "models/les lobes du cerveau.glb", categorie: "Neuroanatomie", titre: "Lobes Cérébraux (3D)", description: "Lobes frontal, pariétal, temporal, occipital et insulaire.", astuce: "Sillon de Rolando entre frontal et pariétal." },
-    { bouton: "🧍 Corps Humain", fichier: "models/corps.glb", categorie: "Anatomie Générale", titre: "Corps Complet (3D)", description: "Organisation topographique générale du corps humain.", astuce: "Position anatomique : paumes tournées vers l'avant." }
-];
-
 (function initAtlas() {
     const fImg = document.getElementById("filtresPlanchesImg"), img = document.getElementById("imagePlancheHd"), calque = document.getElementById("calqueReperesImg"), bZoom = document.getElementById("btnZoomImg");
     let z = false;
@@ -2454,22 +2446,5 @@ const modelesGlb = [
         if (bZoom) bZoom.onclick = () => { z = !z; img.style.transform = z ? "scale(1.45)" : "scale(1)"; };
         loadImg(planchesImages[0]);
     }
-
-    const fGlb = document.getElementById("filtresModelesGlb"), viewer = document.getElementById("visionneuseGlb");
-    if (fGlb && viewer) {
-        const loadGlb = m => {
-            viewer.src = m.fichier;
-            document.getElementById("badgeCategorieGlb").textContent = m.categorie;
-            document.getElementById("titreStructureGlb").textContent = m.titre;
-            document.getElementById("descStructureGlb").textContent = m.description;
-            document.getElementById("texteAstuceGlb").textContent = m.astuce;
-        };
-        modelesGlb.forEach((m, i) => {
-            const btn = document.createElement("button");
-            btn.type = "button"; btn.className = i === 0 ? "btn-couche-3d actif" : "btn-couche-3d"; btn.textContent = m.bouton;
-            btn.onclick = () => { fGlb.querySelectorAll("button").forEach(x => x.classList.remove("actif")); btn.classList.add("actif"); loadGlb(m); };
-            fGlb.appendChild(btn);
-        });
-        loadGlb(modelesGlb[0]);
     }
 })();
