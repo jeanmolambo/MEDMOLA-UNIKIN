@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — MEDMOLA UNIKIN</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: #0f172a;
+      display: flex; justify-content: center; align-items: center; padding: 15px;
+    }
+    .auth-card {
+      background: white; color: #1e293b; padding: 25px; border-radius: 14px;
+      width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .auth-card img { width: 65px; display: block; margin: 0 auto 10px; }
+    .auth-card h2 { text-align: center; color: #0284c7; margin: 0 0 5px; }
+    .auth-card h3 { text-align: center; margin: 0 0 15px; font-size: 17px; color: #334155; }
+    input, select {
+      width: 100%; padding: 11px; margin: 7px 0;
+      border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+    }
+    .btn-auth {
+      width: 100%; padding: 12px; background: #0284c7; color: white; border: none;
+      border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 10px;
+    }
+    .btn-auth:hover { background: #0369a1; }
+    .auth-links { text-align: center; font-size: 13px; margin-top: 15px; }
+    .auth-links a { color: #0284c7; text-decoration: none; font-weight: bold; }
+    .auth-error { color: #dc2626; text-align: center; font-size: 13px; margin-top: 10px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="auth-card">
+    <img src="images/unikin.png" alt="Logo UNIKIN">
+    <h2>MEDMOLA UNIKIN</h2>
+
+    <!-- 1. CONNEXION -->
+    <form id="form-connexion">
+      <h3>Connexion Étudiant</h3>
+      <input type="tel" id="login-tel" placeholder="Numéro de téléphone" required>
+      <input type="password" id="login-mdp" placeholder="Mot de passe" required>
+      <button type="submit" class="btn-auth">Se connecter</button>
+      <p class="auth-links">
+        <a href="#" onclick="afficherVue('reset')">Mot de passe oublié ?</a> • 
+        <a href="#" onclick="afficherVue('inscription')">S'inscrire</a>
+      </p>
+    </form>
+
+    <!-- 2. INSCRIPTION -->
+    <form id="form-inscription" style="display: none;">
+      <h3>Créer un compte</h3>
+      <input type="text" id="reg-nom" placeholder="Nom" required>
+      <input type="text" id="reg-prenom" placeholder="Prénom" required>
+      <input type="tel" id="reg-tel" placeholder="Numéro de téléphone" required>
+      <select id="reg-promo" required>
+        <option value="">-- Choisir ta promotion --</option>
+        <option value="B1">B1</option><option value="B2">B2</option><option value="B3">B3</option>
+        <option value="M1">M1</option><option value="M2">M2</option>
+        <option value="D1">D1</option><option value="D2">D2</option><option value="D3">D3</option><option value="D4">D4</option>
+      </select>
+      <input type="password" id="reg-mdp" placeholder="Mot de passe" required>
+      <label style="font-size: 13px; display: block; margin-top: 8px; color: #475569;">Photo de profil :
+        <input type="file" id="reg-photo" accept="image/*" required>
+      </label>
+      <button type="submit" class="btn-auth">S'inscrire et entrer</button>
+      <p class="auth-links">
+        Déjà inscrit ? <a href="#" onclick="afficherVue('connexion')">Se connecter</a>
+      </p>
+    </form>
+
+    <!-- 3. MOT DE PASSE OUBLIÉ -->
+    <form id="form-reset" style="display: none;">
+      <h3>Réinitialiser le mot de passe</h3>
+      <input type="text" id="reset-nom" placeholder="Votre Nom exact" required>
+      <input type="text" id="reset-prenom" placeholder="Votre Prénom exact" required>
+      <input type="tel" id="reset-tel" placeholder="Votre Numéro de téléphone" required>
+      <input type="password" id="reset-mdp" placeholder="Nouveau mot de passe" required>
+      <button type="submit" class="btn-auth">Entrer et ouvrir mon compte</button>
+      <p class="auth-links">
+        <a href="#" onclick="afficherVue('connexion')">Retour à la connexion</a>
+      </p>
+    </form>
+
+    <p id="auth-message" class="auth-error"></p>
+  </div>
+      <script>
+    const SUPABASE_URL = 'https://lmmbdlhrgqblpsbfkrft.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_neDV5FTwWxBM7hSXJyJbmw_E4jOwUjs';
+
+    const HEADERS = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+
+    if (localStorage.getItem('medmola_user')) {
+      window.location.href = 'index.html';
+    }
+
+    function afficherVue(vue) {
+      document.getElementById('form-connexion').style.display = vue === 'connexion' ? 'block' : 'none';
+      document.getElementById('form-inscription').style.display = vue === 'inscription' ? 'block' : 'none';
+      document.getElementById('form-reset').style.display = vue === 'reset' ? 'block' : 'none';
+      document.getElementById('auth-message').innerText = '';
+    }
+
+    function lirePhotoBase64(fichier) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = err => reject(err);
+        reader.readAsDataURL(fichier);
+      });
+    }
+
+    // 1. INSCRIPTION
+    document.getElementById('form-inscription').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('auth-message');
+      msg.innerText = "Création du compte en cours...";
+
+      const nom = document.getElementById('reg-nom').value.trim();
+      const prenom = document.getElementById('reg-prenom').value.trim();
+      const telephone = document.getElementById('reg-tel').value.trim();
+      const promotion = document.getElementById('reg-promo').value;
+      const mot_de_passe = document.getElementById('reg-mdp').value;
+      const fichierPhoto = document.getElementById('reg-photo').files[0];
+
+      try {
+        const photo_url = await lirePhotoBase64(fichierPhoto);
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/etudiants`, {
+          method: 'POST',
+          headers: HEADERS,
+          body: JSON.stringify({ nom, prenom, telephone, promotion, mot_de_passe, photo_url })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Erreur lors de l'inscription");
+
+        localStorage.setItem('medmola_user', JSON.stringify(data[0]));
+        window.location.href = 'index.html';
+      } catch (err) {
+        msg.innerText = "Erreur : " + err.message;
+      }
+    });
+
+    // 2. CONNEXION
+    document.getElementById('form-connexion').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('auth-message');
+      msg.innerText = "Connexion en cours...";
+
+      const telephone = encodeURIComponent(document.getElementById('login-tel').value.trim());
+      const mot_de_passe = encodeURIComponent(document.getElementById('login-mdp').value);
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/etudiants?telephone=eq.${telephone}&mot_de_passe=eq.${mot_de_passe}&select=*`, {
+          headers: HEADERS
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data || data.length === 0) {
+          msg.innerText = "Numéro de téléphone ou mot de passe incorrect.";
+          return;
+        }
+        localStorage.setItem('medmola_user', JSON.stringify(data[0]));
+        window.location.href = 'index.html';
+      } catch (err) {
+        msg.innerText = "Erreur réseau : vérifie ta connexion internet.";
+      }
+    });
+
+    // 3. MOT DE PASSE OUBLIÉ
+    document.getElementById('form-reset').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('auth-message');
+      msg.innerText = "Vérification en cours...";
+
+      const nom = encodeURIComponent(document.getElementById('reset-nom').value.trim());
+      const prenom = encodeURIComponent(document.getElementById('reset-prenom').value.trim());
+      const telephone = encodeURIComponent(document.getElementById('reset-tel').value.trim());
+      const nouveauMdp = document.getElementById('reset-mdp').value;
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/etudiants?nom=ilike.${nom}&prenom=ilike.${prenom}&telephone=eq.${telephone}&select=*`, {
+          headers: HEADERS
+        });
+        const trouve = await res.json();
+
+        if (!res.ok || !trouve || trouve.length === 0) {
+          msg.innerText = "Aucun compte ne correspond à ce nom, prénom et numéro.";
+          return;
+        }
+
+        const majRes = await fetch(`${SUPABASE_URL}/rest/v1/etudiants?id=eq.${trouve[0].id}`, {
+          method: 'PATCH',
+          headers: HEADERS,
+          body: JSON.stringify({ mot_de_passe: nouveauMdp })
+        });
+        const maj = await majRes.json();
+
+        localStorage.setItem('medmola_user', JSON.stringify(maj[0]));
+        window.location.href = 'index.html';
+      } catch (err) {
+        msg.innerText = "Erreur lors de la réinitialisation.";
+      }
+    });
+  </script>
+
+</body>
+</html>

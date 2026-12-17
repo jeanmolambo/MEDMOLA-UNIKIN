@@ -1,7 +1,8 @@
-const NOM_CACHE = "medmola-unikin-v9";
+const NOM_CACHE = "medmola-unikin-v9.1";
 
 const FICHIERS_A_CACHER = [
     "./",
+    "./inscription.html",
     "./index.html",
     "./style.css",
     "./script.js",

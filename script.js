@@ -2516,3 +2516,295 @@ function calculerResultat() {
     ecran.value = Number.isFinite(res) ? res : 'Erreur';
   } catch (e) { ecran.value = 'Erreur'; }
 }
+
+// === CONNEXION SUPABASE MEDMOLA ===
+const SUPABASE_URL = 'https://lmmbdlhrgqblpsbfkrft.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_neDV5FTwWxBM7hSXJyJbmw_E4jOwUjs';
+
+const HEADERS = {
+  'apikey': SUPABASE_KEY,
+  'Content-Type': 'application/json',
+  'Prefer': 'return=representation'
+};
+if (SUPABASE_KEY.startsWith('eyJ')) {
+  HEADERS['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+}
+
+const utilisateurActuel = JSON.parse(localStorage.getItem('medmola_user'));
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!utilisateurActuel) return;
+
+  const elIdentite = document.getElementById('user-identite');
+  const elAvatar = document.getElementById('user-avatar');
+  if (elIdentite) elIdentite.innerText = `${utilisateurActuel.nom} ${utilisateurActuel.prenom} (${utilisateurActuel.promotion})`;
+  if (elAvatar) elAvatar.src = utilisateurActuel.photo_url || 'images/unikin.png';
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/etudiants?telephone=eq.${encodeURIComponent(utilisateurActuel.telephone)}&select=*`, {
+      headers: HEADERS,
+      cache: 'no-store'
+    });
+    const profil = await res.json();
+    if (Array.isArray(profil) && profil.length > 0) {
+      localStorage.setItem('medmola_user', JSON.stringify(profil[0]));
+      if (profil[0].role === 'admin') {
+        const btnAdmin = document.getElementById('btn-ouvrir-admin');
+        if (btnAdmin) btnAdmin.style.display = 'inline-block';
+      }
+    }
+  } catch (e) {
+    if (utilisateurActuel.role === 'admin') {
+      const btnAdmin = document.getElementById('btn-ouvrir-admin');
+      if (btnAdmin) btnAdmin.style.display = 'inline-block';
+    }
+  }
+
+  chargerActualites();
+  chargerElementsSupa();
+  signalerPresence();
+  setInterval(signalerPresence, 30000);
+});
+
+async function signalerPresence() {
+  if (!utilisateurActuel || !utilisateurActuel.telephone) return;
+  await fetch(`${SUPABASE_URL}/rest/v1/etudiants?telephone=eq.${encodeURIComponent(utilisateurActuel.telephone)}`, {
+    method: 'PATCH',
+    headers: HEADERS,
+    body: JSON.stringify({ derniere_activite: new Date().toISOString() })
+  });
+}
+
+function deconnexion() {
+  localStorage.removeItem('medmola_user');
+  window.location.href = 'inscription.html';
+}
+
+// 1. CHARGER LES ACTUALITÉS (PUBLIC + LISTE SUPPRESSION ADMIN)
+async function chargerActualites() {
+  const box = document.getElementById('liste-actualites');
+  const adminBox = document.getElementById('admin-liste-actus');
+  if (!box) return;
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/actualites?select=*&order=created_at.desc`, {
+      headers: HEADERS,
+      cache: 'no-store'
+    });
+    const data = await res.json();
+
+    if (!Array.isArray(data) || data.length === 0) {
+      box.innerHTML = "<p>Aucune actualité publiée.</p>";
+      if (adminBox) adminBox.innerHTML = "<p>Aucune actualité.</p>";
+      return;
+    }
+
+    // Affichage pour tous les étudiants
+    box.innerHTML = data.map(a => `
+      <div style="margin-bottom:10px; border-bottom:1px solid #cbd5e1; padding-bottom:8px;">
+        <strong style="color:#0284c7; font-size:16px;">${a.titre}</strong>
+        <p style="margin:4px 0; color:#1e293b;">${a.contenu}</p>
+      </div>
+    `).join('');
+
+    // Affichage avec bouton Supprimer dans l'Espace Admin
+    if (adminBox) {
+      adminBox.innerHTML = data.map(a => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px; border-bottom:1px solid #e2e8f0;">
+          <span style="font-size:13px;"><strong>${a.titre}</strong></span>
+          <button onclick="supprimerActualite('${a.id}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:12px;">Supprimer</button>
+        </div>
+      `).join('');
+    }
+  } catch (err) {
+    box.innerHTML = "<p style='color:red;'>Erreur de chargement des actualités.</p>";
+  }
+}
+
+// 2. CHARGER LES ÉLÉMENTS (PDF, PHOTOS, VIDÉOS + LISTE SUPPRESSION ADMIN)
+async function chargerElementsSupa() {
+  const adminCoursBox = document.getElementById('admin-liste-cours');
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/elements_cours?select=*&order=created_at.desc`, {
+      headers: HEADERS,
+      cache: 'no-store'
+    });
+    const data = await res.json();
+
+    const ancienBloc = document.getElementById('bloc-nouveaux-cours');
+    if (ancienBloc) ancienBloc.remove();
+
+    if (!Array.isArray(data) || data.length === 0) {
+      if (adminCoursBox) adminCoursBox.innerHTML = "<p>Aucun élément ajouté.</p>";
+      return;
+    }
+
+    // Affichage adapté selon le type (Image, Vidéo ou PDF)
+    const htmlSupa = data.map(c => {
+      let apercu = `<a href="${c.lien_pdf}" target="_blank" style="color:#0284c7; font-weight:bold;">📄 Ouvrir le document</a>`;
+      if (c.type_fichier === 'image') {
+        apercu = `<div style="margin-top:8px;"><img src="${c.lien_pdf}" alt="${c.titre}" style="max-width:100%; max-height:300px; border-radius:6px; border:1px solid #cbd5e1;"></div>`;
+      } else if (c.type_fichier === 'video') {
+        apercu = `<div style="margin-top:8px;"><video src="${c.lien_pdf}" controls style="max-width:100%; max-height:320px; border-radius:6px; background:black;"></video></div>`;
+      }
+
+      return `
+        <div style="padding:12px; background:#f0f9ff; color:#0f172a; margin:10px 0; border-radius:8px; border-left:4px solid #0284c7;">
+          <div><strong>${c.titre}</strong> <span style="background:#0284c7; color:white; padding:2px 6px; border-radius:4px; font-size:12px;">${c.categorie}</span></div>
+          ${apercu}
+        </div>
+      `;
+    }).join('');
+
+    const secActu = document.getElementById('section-actualites');
+    if (secActu) {
+      secActu.insertAdjacentHTML('afterend', `<section id="bloc-nouveaux-cours" style="max-width:1100px; margin:15px auto; padding:15px; background:white; color:#1e293b; border-radius:8px;"><h3>🆕 Cours, Schémas & Vidéos ajoutés</h3>${htmlSupa}</section>`);
+    }
+
+    // Affichage avec bouton Supprimer dans l'Espace Admin
+    if (adminCoursBox) {
+      adminCoursBox.innerHTML = data.map(c => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px; border-bottom:1px solid #e2e8f0;">
+          <span style="font-size:13px;"><strong>${c.titre}</strong> (${c.categorie})</span>
+          <button onclick="supprimerElement('${c.id}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:12px;">Supprimer</button>
+        </div>
+      `).join('');
+    }
+  } catch (err) {
+    console.error("Erreur cours :", err);
+  }
+}
+
+function basculerAdmin() {
+  const panel = document.getElementById('admin-panel');
+  if (!panel) return;
+  const visible = panel.style.display === 'block';
+  panel.style.display = visible ? 'none' : 'block';
+  if (!visible) {
+    chargerListeEtudiantsAdmin();
+    chargerActualites();
+    chargerElementsSupa();
+  }
+}
+
+// 3. PUBLIER & SUPPRIMER UNE ACTUALITÉ
+async function publierActualite() {
+  const titre = document.getElementById('admin-actu-titre').value.trim();
+  const contenu = document.getElementById('admin-actu-contenu').value.trim();
+  if (!titre || !contenu) return alert("Remplis le titre et le contenu.");
+
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/actualites`, {
+    method: 'POST',
+    headers: HEADERS,
+    body: JSON.stringify({ titre, contenu })
+  });
+
+  if (!res.ok) return alert("Erreur lors de la publication.");
+  document.getElementById('admin-actu-titre').value = '';
+  document.getElementById('admin-actu-contenu').value = '';
+  await chargerActualites();
+  alert("Actualité publiée avec succès !");
+}
+
+async function supprimerActualite(id) {
+  if (!confirm("Voulez-vous vraiment supprimer cette actualité ?")) return;
+  await fetch(`${SUPABASE_URL}/rest/v1/actualites?id=eq.${id}`, {
+    method: 'DELETE',
+    headers: HEADERS
+  });
+  await chargerActualites();
+}
+
+// 4. AJOUTER (FICHIER OU LIEN) & SUPPRIMER UN ÉLÉMENT
+async function ajouterElement() {
+  const titre = document.getElementById('admin-elem-titre').value.trim();
+  const categorie = document.getElementById('admin-elem-cat').value;
+  const fichierInput = document.getElementById('admin-elem-fichier');
+  const fichier = fichierInput.files[0];
+  let lien_pdf = document.getElementById('admin-elem-lien').value.trim();
+  let type_fichier = 'pdf';
+
+  if (!titre) return alert("Écris le titre de l'élément.");
+  if (!fichier && !lien_pdf) return alert("Choisis un fichier sur ton appareil ou colle un lien.");
+
+  const btn = document.getElementById('btn-ajouter-elem');
+  btn.disabled = true;
+  btn.innerText = "Envoi en cours... Patienter";
+
+  try {
+    // Si un fichier (PDF, Photo, Vidéo) est choisi, l'envoyer sur Supabase Storage
+    if (fichier) {
+      if (fichier.type.startsWith('image/')) type_fichier = 'image';
+      else if (fichier.type.startsWith('video/')) type_fichier = 'video';
+      else type_fichier = 'pdf';
+
+      const nomPropre = Date.now() + '_' + fichier.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+      const uploadHeaders = { 'apikey': SUPABASE_KEY, 'Content-Type': fichier.type };
+      if (SUPABASE_KEY.startsWith('eyJ')) uploadHeaders['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+
+      const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/fichiers_medmola/${nomPropre}`, {
+        method: 'POST',
+        headers: uploadHeaders,
+        body: fichier
+      });
+
+      if (!upRes.ok) {
+        const errData = await upRes.json();
+        throw new Error(errData.message || "Échec de l'envoi du fichier (vérifie le bucket fichiers_medmola)");
+      }
+
+      lien_pdf = `${SUPABASE_URL}/storage/v1/object/public/fichiers_medmola/${nomPropre}`;
+    }
+
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/elements_cours`, {
+      method: 'POST',
+      headers: HEADERS,
+      body: JSON.stringify({ titre, categorie, lien_pdf, type_fichier })
+    });
+
+    if (!res.ok) throw new Error("Erreur lors de l'enregistrement dans la base.");
+document.getElementById('admin-elem-titre').value = '';
+document.getElementById('admin-elem-lien').value = '';
+fichierInput.value = '';
+await chargerElementsSupa();
+alert("Élément publié avec succès !");
+} catch (err) {
+alert("Erreur : " + err.message);
+} finally {
+btn.disabled = false;
+btn.innerText = "Publier l'élément";
+}
+}
+async function supprimerElement(id) {
+if (!confirm("Voulez-vous vraiment supprimer cet élément ?")) return;
+await fetch(`${SUPABASE_URL}/rest/v1/elements_cours?id=eq.${id}`, {
+method: 'DELETE',
+headers: HEADERS
+});
+await chargerElementsSupa();
+}
+// 5. LISTE DES ÉTUDIANTS INSCRITS & EN LIGNE
+async function chargerListeEtudiantsAdmin() {
+const listeDiv = document.getElementById('admin-liste-etudiants');
+if (!listeDiv) return;
+listeDiv.innerHTML = "Chargement de la liste...";
+try {
+const res = await fetch(`${SUPABASE_URL}/rest/v1/etudiants?select=*&order=nom.asc`, {
+headers: HEADERS,
+cache: 'no-store'
+});
+const data = await res.json();
+if (!Array.isArray(data)) return;
+const maintenant = new Date();
+let enLigne = 0;
+listeDiv.innerHTML = data.map(e => {
+const actif = e.derniere_activite && (maintenant - new Date(e.derniere_activite)) < 120000;
+if (actif) enLigne++;
+return `<div style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid #e2e8f0; color:#1e293b;"> <span>${actif ? '🟢' : '⚪'} <strong>${e.nom} ${e.prenom}</strong> (${e.promotion}) — ${e.telephone}</span> <small>${actif ? 'En ligne' : 'Hors ligne'}</small> </div>`;
+}).join('');
+document.getElementById('total-inscrits').innerText = data.length;
+document.getElementById('total-en-ligne').innerText = enLigne;
+} catch (err) {
+listeDiv.innerHTML = "Erreur réseau.";
+}
+}

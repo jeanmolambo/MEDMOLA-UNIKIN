@@ -1327,3 +1327,77 @@ body.mode-sombre .flashcard-verso {
   .calc-touches button:hover { background: #475569; }
   .btn-danger { background: #ef4444 !important; }
   .btn-egal { background: #0284c7 !important; grid-column: span 2; font-weight: bold; }
+  .med-section {
+  padding: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.dico-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+#dico-search, #dico-categorie {
+  padding: 12px;
+  border: 2px solid #0d9488;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+#dico-search {
+  flex: 2;
+  min-width: 220px;
+}
+
+#dico-categorie {
+  flex: 1;
+  min-width: 160px;
+  background-color: white;
+}
+
+.dico-count {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 12px;
+}
+
+.dico-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 15px;
+}
+
+.dico-card {
+  background: #f8fafc;
+  border-left: 5px solid #0d9488;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+.dico-card h3 {
+  margin: 0 0 5px 0;
+  color: #0f766e;
+  font-size: 18px;
+}
+
+.dico-badge {
+  display: inline-block;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.dico-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #334155;
+}

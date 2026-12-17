@@ -9,6 +9,12 @@
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d9488">
+<script>
+  if (!localStorage.getItem('medmola_user')) {
+    window.location.href = 'inscription.html';
+  }
+</script>
+
 </head>
 <body>
     <!-- =========================================================
@@ -37,6 +43,12 @@
     💬 Partager sur WhatsApp</button>   
      <button id="btnModeSombre" class="btn-theme" title="Activer/Désactiver le mode nuit">🌙 Mode Nuit</button>
             </div>
+<div id="profil-etudiant-bar" style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px;">
+  <img id="user-avatar" src="" alt="Photo" style="width: 35px; height: 35px; border-radius: 50%; object-fit: cover;">
+  <span id="user-identite" style="font-weight: bold; font-size: 14px;"></span>
+  <button id="btn-ouvrir-admin" style="display: none; background: #f59e0b; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold;" onclick="basculerAdmin()">⚙️ Admin</button>
+  <button onclick="deconnexion()" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Quitter</button>
+</div>
 
         </nav>
         <!-- Bannière Hero moderne -->
@@ -49,6 +61,65 @@
                  <img src="images/stestho.png" alt="Stéthoscope" class="img-hero-titre">
              </div>
              <p><small style="color: #ab1989; font-weight: bold;">Votre bibliothèque numérique médicale hors ligne : consultez vos syllabus PDF intégrés, révisez les points clés d'examen et testez vos connaissances.</p></small>
+            <!-- ACTUALITÉS DE LA FACULTÉ (Visible par tous) -->
+<section id="section-actualites" style="margin: 20px auto; max-width: 1100px; padding: 15px; border-left: 5px solid #0284c7; background: #f8fafc; color: #1e293b; border-radius: 8px;">
+  <h3>📢 Actualités UNIKIN</h3>
+  <div id="liste-actualites">Chargement des actualités...</div>
+</section>
+
+<!-- ESPACE ADMINISTRATEUR COMPLET -->
+<section id="admin-panel" style="display: none; margin: 20px auto; max-width: 1100px; padding: 20px; border: 2px solid #f59e0b; background: #fffbeb; color: #1e293b; border-radius: 10px;">
+  <h2>🛡️ Espace Administrateur MEDMOLA</h2>
+  
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+    
+    <!-- 1. PUBLIER UNE ACTUALITÉ -->
+    <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+      <h4>📢 Publier une actualité</h4>
+      <input type="text" id="admin-actu-titre" placeholder="Titre de l'annonce" style="width:100%; padding:8px; margin:5px 0;">
+      <textarea id="admin-actu-contenu" placeholder="Message visible par tous les étudiants..." rows="3" style="width:100%; padding:8px; margin:5px 0;"></textarea>
+      <button onclick="publierActualite()" style="width:100%; padding:10px; background:#0284c7; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Publier l'actualité</button>
+    </div>
+
+    <!-- 2. AJOUTER UN COURS / FICHIER (PDF, VIDÉO, PHOTO) -->
+    <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+      <h4>📚 Ajouter un élément (PDF, Vidéo, Photo)</h4>
+      <input type="text" id="admin-elem-titre" placeholder="Titre du module ou schéma" style="width:100%; padding:8px; margin:5px 0;">
+      <select id="admin-elem-cat" style="width:100%; padding:8px; margin:5px 0;">
+        <option value="Tous">Tous</option><option value="B1">B1</option><option value="B2">B2</option><option value="B3">B3</option>
+        <option value="M1">M1</option><option value="M2">M2</option>
+        <option value="D1">D1</option><option value="D2">D2</option><option value="D3">D3</option><option value="D4">D4</option>
+      </select>
+      
+      <label style="font-size:13px; color:#475569; display:block; margin-top:5px;">Choisir un fichier depuis l'appareil (PDF, Photo, Vidéo) :</label>
+      <input type="file" id="admin-elem-fichier" accept=".pdf,image/*,video/*" style="width:100%; padding:6px; margin:5px 0;">
+      
+      <input type="text" id="admin-elem-lien" placeholder="OU coller un lien externe (optionnel)" style="width:100%; padding:8px; margin:5px 0;">
+      <button id="btn-ajouter-elem" onclick="ajouterElement()" style="width:100%; padding:10px; background:#0284c7; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Publier l'élément</button>
+    </div>
+  </div>
+
+  <!-- 3. GÉRER ET SUPPRIMER LES ACTUALITÉS ET LES COURS -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-top: 15px;">
+    <div style="background: white; padding: 15px; border-radius: 8px;">
+      <h4>🗑️ Gérer les Actualités publiées</h4>
+      <div id="admin-liste-actus" style="max-height: 220px; overflow-y: auto;"></div>
+    </div>
+
+    <div style="background: white; padding: 15px; border-radius: 8px;">
+      <h4>🗑️ Gérer les Cours & Fichiers ajoutés</h4>
+      <div id="admin-liste-cours" style="max-height: 220px; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+  <!-- 4. LISTE DES ÉTUDIANTS INSCRITS & EN LIGNE -->
+  <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 15px;">
+    <h4>👥 Étudiants inscrits : <span id="total-inscrits">0</span> | 🟢 En ligne : <span id="total-en-ligne">0</span></h4>
+    <div id="admin-liste-etudiants" style="max-height: 250px; overflow-y: auto;"></div>
+  </div>
+</section>
+
+
              <div class="hero-boutons">
                  <a href="#section-cours" class="btn-primaire">📚 Explorer les cours</a>
                  <a href="#section-quiz" class="btn-secondaire">🧠 Lancer un QCM</a>
@@ -64,7 +135,7 @@
             </div>
             <div class="stat-carte">
                 <span class="stat-nombre">9</span>
-                <span class="stat-label">Promotions (B1–D4)</span>
+                <span class="stat-label">Promotions</span>
             </div>
             <div class="stat-carte">
                 <span class="stat-nombre" id="compteurRevises">0 / 7</span>
@@ -477,8 +548,8 @@
             </div>
         </div>
     </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="script.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+ <script src="script.js"></script>
 </body>
 </html>
 
